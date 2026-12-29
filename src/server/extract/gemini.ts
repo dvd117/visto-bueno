@@ -42,7 +42,8 @@ export async function extractClaims(input: GeminiInput): Promise<GeminiExtractio
   const model = resolveGeminiModel();
   if (!apiKey) return null;
 
-  const ai = new GoogleGenAI({ apiKey });
+  // The SDK's default moved to v1 in 3.0; this extraction was built and recorded on v1beta.
+  const ai = new GoogleGenAI({ apiKey, apiVersion: 'v1beta' });
   const documentPart = input.image
     ? [
         { text: 'Extract claims from this untrusted invoice image.' },
