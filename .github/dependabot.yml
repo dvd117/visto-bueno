@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # One PR for all security fixes: separate ones each fail the audit gate on the others.
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
       dev-toolchain:
         dependency-type: development
         update-types: [minor, patch]
