@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: saturday
+    # Let a new release settle for a week; security updates skip this wait.
+    cooldown:
+      default-days: 7
     groups:
       # One PR for all security fixes: separate ones each fail the audit gate on the others.
       security:
@@ -23,6 +27,9 @@ updates:
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # unpdf 2 requires Node 24. Lift this together with the runtime.
+      - dependency-name: "unpdf"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -33,6 +40,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: saturday
 
     # Majors here are the runtime. Patch and minor bumps still flow; the major
     # is a deliberate decision made against the Node release schedule.

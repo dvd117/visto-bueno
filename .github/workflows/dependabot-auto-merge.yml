@@ -48,7 +48,8 @@ jobs:
             exit 0
           fi
 
-          author=$(gh pr view "$pr" --repo "$REPO" --json author --jq '.author.login')
+          # The REST login is always "dependabot[bot]"; `gh pr view` prints "app/dependabot".
+          author=$(gh api "repos/$REPO/pulls/$pr" --jq '.user.login')
           title=$(gh pr view "$pr" --repo "$REPO" --json title --jq '.title')
 
           # The trigger already filtered on the actor; the merge should not rely
@@ -65,10 +66,12 @@ jobs:
           import re, sys
           title = sys.argv[1]
 
-          # Grouped PRs carry no version pair, but dependabot.yml configures every
-          # group with update-types [minor, patch], so a major cannot be inside.
-          if re.search(r"\bbump the \S+ group with \b", title):
-              print("auto"); raise SystemExit
+          # Grouped PRs carry no version pair. dependabot.yml limits every group to
+          # minor and patch except "security", which can hold a major.
+          grp = re.search(r"\bbump the (\S+) group (?:across \d+ director(?:y|ies) )?with \d+ update", title)
+          if grp:
+              held = grp.group(1) == "security"
+              print("hold: security group can contain a major" if held else "auto"); raise SystemExit
 
           m = re.search(r"\bfrom (\S+) to (\S+)", title)
           if not m:
